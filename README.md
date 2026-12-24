@@ -25,7 +25,7 @@ This repository holds code only: no outputs, no X-rays, no patient data and no m
 | `notebooks/earlier_version/` | The first version of the method, which missed its own rule. Kept for transparency. |
 | `paper/` | Scripts that turn the saved results into the tables and figures of the paper. |
 | `requirements.txt` | Package versions of our runs. |
-| `THIRD_PARTY_NOTICES.md`, `LICENSES/` | Credit and license of the code this work builds on. |
+| `THIRD_PARTY_NOTICES.md` | Credit and license of the code this work builds on. |
 
 The code cells of the notebooks are exactly the ones that produced the results of the paper. Only the outputs were removed, and a short note was added at the top of each notebook.
 

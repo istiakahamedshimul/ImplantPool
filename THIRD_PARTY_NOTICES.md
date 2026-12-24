@@ -4,7 +4,7 @@
 
 **embeddings-noise-eliminators**, https://github.com/iupui-soic/embeddings-noise-eliminators
 By R. Muthyala, Z. Yin, A. Jilla, F. Li, T. Dapamede, B. Khosravi, M. Chavoshi, J. Gichoya and S. Purkayastha.
-Published under the Apache License 2.0. A copy of the license is in `LICENSES/Apache-2.0_embeddings-noise-eliminators.txt`. That repository has no NOTICE file.
+Published under the Apache License 2.0 (https://www.apache.org/licenses/LICENSE-2.0). That repository has no NOTICE file.
 
 Parts of this repository were adapted from it and **changed**:
 
