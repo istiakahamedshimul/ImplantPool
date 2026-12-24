@@ -22,12 +22,14 @@ This repository holds code only: no outputs, no X-rays, no patient data and no m
 | `notebooks/1_development.ipynb` | Trains all arms on the development images, applies the pass rule, saves and locks the models. |
 | `notebooks/2_locked_test.ipynb` | Scores the 1,612 locked images with the saved models. |
 | `notebooks/3_external_test_vindr.ipynb` | Scores 3,548 VinDr-CXR images with the saved models. |
+| `notebooks/4_stronger_control.ipynb` | Stronger controls on the development images: bright bars and dark round shapes as visible as the implants, and an arm without implants that gets as many training steps. Tests whether the implants must look like lesions. |
 | `notebooks/earlier_version/` | The first version of the method, which missed its own rule. Kept for transparency. |
 | `paper/` | Scripts that turn the saved results into the tables and figures of the paper. |
 | `requirements.txt` | Package versions of our runs. |
+| `LICENSE` | License of this repository (Apache License 2.0). |
 | `THIRD_PARTY_NOTICES.md` | Credit and license of the code this work builds on. |
 
-The code cells of the notebooks are exactly the ones that produced the results of the paper. Only the outputs were removed, and a short note was added at the top of each notebook.
+The code cells of notebooks 0 to 3 are exactly the ones that produced the results of the paper. Only the outputs were removed, and a short note was added at the top of each notebook. Notebook 4 is shared without outputs; its rules are written in its first cell.
 
 ### Names in the code and in the paper
 
@@ -37,6 +39,8 @@ The code cells of the notebooks are exactly the ones that produced the results o
 | Implants only | `avg\|imp` |
 | No implants (comparator) | `avg\|plain` |
 | Blur control | `avg\|blur+place`, "control implants" |
+| Bright bars, dark round shapes (stronger controls) | `bar+place`, `dark+place` (notebook 4) |
+| No implants, matched steps | `plain+steps` (notebook 4) |
 | Global-token probe | `cls`, "CLS (published)" |
 | Patch-mean probe | `patch_mean` |
 | Internal test | the locked test, stage `confirm` |
@@ -72,12 +76,14 @@ We ran everything on Kaggle with two T4 GPUs. For each notebook:
 | `1_development.ipynb` | `mathurinache/chestxdetdataset`, output of notebook 0 | about 90 minutes |
 | `2_locked_test.ipynb` | `mathurinache/chestxdetdataset`, output of notebook 1 | about 5 minutes |
 | `3_external_test_vindr.ipynb` | `mathurinache/chestxdetdataset`, output of notebook 1, `awsaf49/vinbigdata-1024-image-dataset` | about 10 minutes |
+| `4_stronger_control.ipynb` (optional) | `mathurinache/chestxdetdataset`, output of notebook 1 | stops itself after at most 11 hours (`SESSION_HOURS`) |
 
 Good to know:
 
 - Use the same `MODE` in notebooks 1, 2 and 3. A smoke test cannot read the models of a full run.
 - A smoke run of notebook 1 usually misses the pass rule, because it is far too small. Notebooks 2 and 3 then stop on purpose. To try them in smoke mode, set `CONFIRM_ANYWAY = True` there. Leave it `False` in a full run.
 - You can skip notebook 0 and attach `nih-chest-xrays/data` to notebook 1 instead. Notebook 1 then finds the patients itself, which takes about 20 minutes more. Notebooks 2 and 3 read the patient map from the output of notebook 1.
+- Notebook 4 uses `MODE = "quick"` for its first check instead of `"smoke"`. It reads only the development images and never opens the locked images or VinDr-CXR. It writes to `implant_pool_controls_full/`.
 - Do not attach VinDr-CXR to notebook 2. It has its own test in notebook 3.
 - Notebook 2 stops if notebook 1 did not pass its rule, if the models were changed, or if the locked images differ.
 - If a full run stops because time is up, attach its output and run the notebook again with the same settings. It continues where it stopped.
@@ -149,7 +155,7 @@ If you develop the method further, use new test data. The locked images can no l
 
 ImplantPool extends [embeddings-noise-eliminators](https://github.com/iupui-soic/embeddings-noise-eliminators) by Muthyala et al. (arXiv 2606.11606), which is published under the Apache License 2.0. Details are in `THIRD_PARTY_NOTICES.md`.
 
-License of the new code in this repository: *to be added by the authors.*
+The new code in this repository is © 2026 Md Istiak Ahamed and is published under the Apache License 2.0; see `LICENSE`. The parts adapted from embeddings-noise-eliminators stay under their original Apache License 2.0, as listed in `THIRD_PARTY_NOTICES.md`.
 
 ## Citation
 
