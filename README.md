@@ -120,25 +120,30 @@ python paper/make_figures.py results paper_figures
 python paper/make_picture_figures.py results paper_figures
 ```
 
-The numbers of tables and figures below follow the current manuscript.
+The numbers of tables and figures below follow the current manuscript. The scripts were written for an earlier draft, so some of their file names still carry the older number; the last column gives the file to look for.
 
-| In the paper | Made by | From |
-| --- | --- | --- |
-| Tables 1 to 3 | written by hand | the settings in Tables 2 and 3 are in `implant_pool.py` (`KINDS`) and in notebook 1 (`ARMS`) |
-| Table 4, size limits and counts | notebooks | `T01_cohort` and `T04_splits` (notebook 1), `T20_locked_test` (notebook 2), `T30_outside_data` (notebook 3) |
-| Table 5, development set | `make_tables.py` | `T10_comparisons` (notebook 1) |
-| Tables 6, 7, 9 and 10, both tests | `make_tables.py` | `T20_locked_test` (notebook 2), `T32_vindr` (notebook 3) |
-| Table 8, training arms | `make_tables.py` | `T11_all_methods_development`, `T20_locked_test`, `T32_vindr` |
-| Figures 1, 2 and 4 | drawn by a program | diagrams of the method and the study plan; not part of this repository |
-| Figure 3, implants in real X-rays | `make_picture_figures.py` | figure `F05` of notebook 1 |
-| Figures 5 to 7 and A.14, development set | `make_figures.py` | `T10_comparisons`, `T11_all_methods_development` |
-| Figure 8, both tests | `make_figures.py` | `T20_locked_test`, `T32_vindr` |
-| Figure 9, ROC curves | `make_figures.py` | saved scores of the locked images (notebook 2) |
-| Figure 10, gain by lesion size | `make_figures.py` | `T32_vindr` |
-| Figure 11, where the heads look | `make_figures.py` | `T14_pointing` (notebook 1) |
-| Figure 12, attention maps | `make_picture_figures.py` | figure `F22` of notebook 2 |
-| Figure 13, overlap with real lesions | `make_figures.py` | `T13_implant_overlap` (notebook 1) |
-| Section 5.9, exploratory check | `exploratory_check.py` | pasted into a new cell at the end of notebook 3 |
+| In the paper | Made by | From | File written |
+| --- | --- | --- | --- |
+| Tables 1 to 3 | written by hand | the settings in Tables 2 and 3 are in `implant_pool.py` (`KINDS`), in notebook 1 (`ARMS`) and, for the three added arms, in notebook 4 (`NEW_ARMS`, `control_shapes.py`) | none |
+| Table 4, size limits and counts | notebooks | `T01_cohort` and `T04_splits` (notebook 1), `T20_locked_test` (notebook 2), `T30_outside_data` (notebook 3) | none |
+| Table 5, development set | `make_tables.py` | `T10_comparisons` (notebook 1) | `table05_development` |
+| Table 6, both tests | `make_tables.py` | `T20_locked_test` (notebook 2), `T32_vindr` (notebook 3) | `table06_tests` |
+| Table 7, other methods | `make_tables.py` | `T20_locked_test`, `T32_vindr` | `table07_other_methods` |
+| Table 8, four training arms | `make_tables.py` | `T11_all_methods_development`, `T20_locked_test`, `T32_vindr` | `table08_training_arms` |
+| Table 9, all training arms, development set | notebook 4 | `C5_comparisons` and `C6_auc_by_arm` (notebook 4) | none |
+| Table 10, large lesions | `make_tables.py` | `T20_locked_test`, `T32_vindr` | `table09_large_lesions` |
+| Table 11, sensitivity at 90% specificity | `make_tables.py` | `T20_locked_test`, `T32_vindr` | `table10_sensitivity` |
+| Figures 1, 2 and 4 | drawn by a program | diagrams of the method and the study plan; not part of this repository | none |
+| Figure 3, implants in real X-rays | `make_picture_figures.py` | figure `F05` of notebook 1 | `figure03_implant_examples` |
+| Figures 5 to 7 and A.15, development set | `make_figures.py` | `T10_comparisons`, `T11_all_methods_development` | `figure05_development_gains`, `figure06_development_methods_dinov2`, `figure07_single_heads`, `figureA14_development_methods_raddino` |
+| Figure 8, both tests | `make_figures.py` | `T20_locked_test`, `T32_vindr` | `figure08_two_tests` |
+| Figure 9, ROC curves | `make_figures.py` | saved scores of the locked images (notebook 2) | `figure09_locked_roc` |
+| Figure 10, all training arms, development set | notebook 4 | figure `G2_auc_by_arm` and table `C6_auc_by_arm` (notebook 4) | none |
+| Figure 11, gain by lesion size | `make_figures.py` | `T32_vindr` | `figure10_gain_by_size` |
+| Figure 12, where the heads look | `make_figures.py` | `T14_pointing` (notebook 1) | `figure11_pointing` |
+| Figure 13, attention maps | `make_picture_figures.py` | figure `F22` of notebook 2 | `figure12_locked_maps` |
+| Figure 14, overlap with real lesions | `make_figures.py` | `T13_implant_overlap` (notebook 1) | `figure13_overlap` |
+| Section 5.10, exploratory check | `exploratory_check.py` | pasted into a new cell at the end of notebook 3 | none |
 
 `make_picture_figures.py` also needs `pdfimages` and `pdftoppm` from poppler-utils.
 
