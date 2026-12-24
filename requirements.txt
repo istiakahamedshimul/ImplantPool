@@ -1,0 +1,16 @@
+# Versions of our Kaggle runs (Python 3.13.16, two Tesla T4 GPUs)
+torch==2.11.0
+transformers==5.20.2
+numpy==2.1.3
+scikit-learn==1.6.1
+matplotlib==3.10.0
+# Versions not recorded in the runs
+pandas
+scipy
+pillow
+opencv-python-headless
+huggingface_hub
+threadpoolctl
+joblib
+ipython
+jupyterlab

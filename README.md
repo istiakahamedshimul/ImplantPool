@@ -1,0 +1,156 @@
+# ImplantPool
+
+Code of the study on finding small lesions in chest X-rays with a frozen image encoder and without radiologists' boxes.
+
+Frozen encoders such as DINOv2 lose small lesions when a whole X-ray is summed up in one vector. ImplantPool brings part of that signal back:
+
+1. Simple lesion-like shapes (**implants**) are pasted into training X-rays that carry none of the findings.
+2. Six small pooling heads are trained on the frozen patch tokens, with the implants and with ordinary yes/no image labels.
+3. The place of every implant is known, so the heads are also taught where to look.
+4. At test time, the scores of the six heads and of the published global-token probe are averaged. No box and no implant is needed.
+
+The findings are calcification, nodule and mass. The encoders are DINOv2 ViT-B/14 (primary) and RAD-DINO. The encoder is never trained.
+
+This repository holds code only: no outputs, no X-rays, no patient data and no model weights. **It is research code and must not be used for patients.**
+
+## What is here
+
+| Path | What it does |
+| --- | --- |
+| `implant_pool.py` | The method: implants, pooling heads and place loss. The same file is written by the notebooks when they run. |
+| `notebooks/0_patient_map_and_first_experiment.ipynb` | Finds the patient behind each ChestX-Det10 image. Also holds our earlier experiment. |
+| `notebooks/1_development.ipynb` | Trains all arms on the development images, applies the pass rule, saves and locks the models. |
+| `notebooks/2_locked_test.ipynb` | Scores the 1,612 locked images with the saved models. |
+| `notebooks/3_external_test_vindr.ipynb` | Scores 3,548 VinDr-CXR images with the saved models. |
+| `notebooks/earlier_version/` | The first version of the method, which missed its own rule. Kept for transparency. |
+| `paper/` | Scripts that turn the saved results into the tables and figures of the paper. |
+| `requirements.txt` | Package versions of our runs. |
+| `THIRD_PARTY_NOTICES.md`, `LICENSES/` | Credit and license of the code this work builds on. |
+
+The code cells of the notebooks are exactly the ones that produced the results of the paper. Only the outputs were removed, and a short note was added at the top of each notebook.
+
+### Names in the code and in the paper
+
+| In the paper | In the notebooks and tables |
+| --- | --- |
+| ImplantPool | version 2, `avg\|imp+place` |
+| Implants only | `avg\|imp` |
+| No implants (comparator) | `avg\|plain` |
+| Blur control | `avg\|blur+place`, "control implants" |
+| Global-token probe | `cls`, "CLS (published)" |
+| Patch-mean probe | `patch_mean` |
+| Internal test | the locked test, stage `confirm` |
+| External test | the outside test, stage `external` |
+
+## Data
+
+You need to download the data yourself and accept the terms of each data set. Nothing of it is in this repository.
+
+| Data set | Official source | Copy that our notebooks read on Kaggle | Needed for |
+| --- | --- | --- | --- |
+| ChestX-Det10 | https://github.com/Deepwise-AILab/ChestX-Det10-Dataset | `mathurinache/chestxdetdataset` | all notebooks |
+| NIH ChestX-ray14 | https://nihcc.app.box.com/v/ChestXray-NIHCC | `nih-chest-xrays/data` | notebook 0 (patient numbers) |
+| VinDr-CXR | https://doi.org/10.13026/3akn-b287 | `awsaf49/vinbigdata-1024-image-dataset` | notebook 3 |
+
+The two annotation files of ChestX-Det10 and the encoder weights (`facebook/dinov2-base` and `microsoft/rad-dino` on Hugging Face) are downloaded by the notebooks.
+
+The Kaggle copy of VinDr-CXR comes from the VinBigData competition, whose rules do not allow the images to be passed on. Notebook 3 draws some of them in its figures, so do not publish its outputs.
+
+## How to run it on Kaggle
+
+We ran everything on Kaggle with two T4 GPUs. For each notebook:
+
+1. Choose **Create > New Notebook**, then **File > Import Notebook**, and upload the `.ipynb` file.
+2. In the settings, choose the accelerator **GPU T4 x2** and switch the internet on.
+3. Use **Add Input** to attach what the table below lists.
+4. For a first check, set `MODE = "smoke"` in the first code cell and run all cells. This uses a few images only, and its numbers mean nothing.
+5. Set `MODE = "full"` again and choose **Save Version > Save & Run All**. The saved version keeps the output that the next notebook needs.
+
+| Run in this order | Attach | Time in our runs |
+| --- | --- | --- |
+| `0_patient_map_and_first_experiment.ipynb` | `mathurinache/chestxdetdataset`, `nih-chest-xrays/data`; for its own VinDr-CXR part also `awsaf49/vinbigdata-1024-image-dataset` | about 2 hours |
+| `1_development.ipynb` | `mathurinache/chestxdetdataset`, output of notebook 0 | about 90 minutes |
+| `2_locked_test.ipynb` | `mathurinache/chestxdetdataset`, output of notebook 1 | about 5 minutes |
+| `3_external_test_vindr.ipynb` | `mathurinache/chestxdetdataset`, output of notebook 1, `awsaf49/vinbigdata-1024-image-dataset` | about 10 minutes |
+
+Good to know:
+
+- Use the same `MODE` in notebooks 1, 2 and 3. A smoke test cannot read the models of a full run.
+- A smoke run of notebook 1 usually misses the pass rule, because it is far too small. Notebooks 2 and 3 then stop on purpose. To try them in smoke mode, set `CONFIRM_ANYWAY = True` there. Leave it `False` in a full run.
+- You can skip notebook 0 and attach `nih-chest-xrays/data` to notebook 1 instead. Notebook 1 then finds the patients itself, which takes about 20 minutes more. Notebooks 2 and 3 read the patient map from the output of notebook 1.
+- Do not attach VinDr-CXR to notebook 2. It has its own test in notebook 3.
+- Notebook 2 stops if notebook 1 did not pass its rule, if the models were changed, or if the locked images differ.
+- If a full run stops because time is up, attach its output and run the notebook again with the same settings. It continues where it stopped.
+- Saved models are Python pickle files. Load only files that you made yourself.
+- GPU calculations are not identical on every machine, so small differences in the last digits are expected.
+
+### On your own computer
+
+The notebooks are written for Kaggle but do not depend on it. Install the packages with `pip install -r requirements.txt` and a PyTorch build that fits your GPU. Put the data sets and the outputs of earlier notebooks into one folder, and set two environment variables before you start Jupyter:
+
+```bash
+export SL_INPUT=/path/to/inputs    # data sets and outputs of earlier notebooks
+export SL_WORK=/path/to/results    # where outputs are written
+jupyter lab
+```
+
+We tested this route only with the small smoke run on made-up images, not with a full run.
+
+## Tables and figures of the paper
+
+Download the output folders of notebooks 1, 2 and 3 into one folder, for example `results/`:
+
+```
+results/implant_pool2_full_develop/
+results/implant_pool2_full_confirm/
+results/implant_pool2_full_external/
+```
+
+Then run:
+
+```bash
+python paper/make_tables.py results paper_tables
+python paper/make_figures.py results paper_figures
+python paper/make_picture_figures.py results paper_figures
+```
+
+The numbers of tables and figures below follow the current manuscript.
+
+| In the paper | Made by | From |
+| --- | --- | --- |
+| Tables 1 to 3 | written by hand | the settings in Tables 2 and 3 are in `implant_pool.py` (`KINDS`) and in notebook 1 (`ARMS`) |
+| Table 4, size limits and counts | notebooks | `T01_cohort` and `T04_splits` (notebook 1), `T20_locked_test` (notebook 2), `T30_outside_data` (notebook 3) |
+| Table 5, development set | `make_tables.py` | `T10_comparisons` (notebook 1) |
+| Tables 6, 7, 9 and 10, both tests | `make_tables.py` | `T20_locked_test` (notebook 2), `T32_vindr` (notebook 3) |
+| Table 8, training arms | `make_tables.py` | `T11_all_methods_development`, `T20_locked_test`, `T32_vindr` |
+| Figures 1, 2 and 4 | drawn by a program | diagrams of the method and the study plan; not part of this repository |
+| Figure 3, implants in real X-rays | `make_picture_figures.py` | figure `F05` of notebook 1 |
+| Figures 5 to 7 and A.14, development set | `make_figures.py` | `T10_comparisons`, `T11_all_methods_development` |
+| Figure 8, both tests | `make_figures.py` | `T20_locked_test`, `T32_vindr` |
+| Figure 9, ROC curves | `make_figures.py` | saved scores of the locked images (notebook 2) |
+| Figure 10, gain by lesion size | `make_figures.py` | `T32_vindr` |
+| Figure 11, where the heads look | `make_figures.py` | `T14_pointing` (notebook 1) |
+| Figure 12, attention maps | `make_picture_figures.py` | figure `F22` of notebook 2 |
+| Figure 13, overlap with real lesions | `make_figures.py` | `T13_implant_overlap` (notebook 1) |
+| Section 5.9, exploratory check | `exploratory_check.py` | pasted into a new cell at the end of notebook 3 |
+
+`make_picture_figures.py` also needs `pdfimages` and `pdftoppm` from poppler-utils.
+
+## Rules we followed
+
+- The pass rules were written before each test and are printed in the notebooks.
+- The locked images and VinDr-CXR were scored once with the final models. Nothing was changed afterwards.
+- A second external test (JSRT) was planned and dropped before any score was computed.
+- The boxes of ChestX-Det10 were used only to sort lesions by size, to compare implants with real lesions and to check where the heads look. They were not used to train a head or to choose a setting.
+
+If you develop the method further, use new test data. The locked images can no longer give an untouched test of a method that was shaped with these results.
+
+## Credit and license
+
+ImplantPool extends [embeddings-noise-eliminators](https://github.com/iupui-soic/embeddings-noise-eliminators) by Muthyala et al. (arXiv 2606.11606), which is published under the Apache License 2.0. Details are in `THIRD_PARTY_NOTICES.md`.
+
+License of the new code in this repository: *to be added by the authors.*
+
+## Citation
+
+*To be added by the authors when the paper is published.* Please also cite Muthyala et al. (arXiv 2606.11606) and the data sets.
